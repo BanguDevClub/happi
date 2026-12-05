@@ -174,13 +174,15 @@ Outputs:
 | Asset | Dimensions | Files |
 | --- | --- | --- |
 | Play Store icon | 512 × 512 RGBA PNG | `store-assets/icon/happi-icon-512.png` plus SVG source |
+| Feature graphic | 1024 × 500 RGB PNG | `store-assets/feature-graphic/{en-US,pt-BR}-1024x500.png` |
 | Phone screenshots | 1080 × 1920 | `store-assets/phone/{en-US,pt-BR}/01…04-*.png` |
 | Tablet screenshots | 1600 × 2560 | `store-assets/tablet/{en-US,pt-BR}/01…04-*.png` |
 
 Each locale has four screens: **Upcoming**, **Calendar**, **New birthday**, and
-**Backup and restore**. Use `--locale en-US` or `--locale pt-BR` to generate a single
-locale, and `--skip-icon`/`--skip-screenshots` to limit work. The generated
-`store-assets/manifest.json` records paths, dimensions, and SHA-256 hashes.
+**Backup and restore**. The feature graphic is the 1024 × 500 PNG used when choosing to
+feature the app on Play. Use `--locale en-US` or `--locale pt-BR` to generate a single
+locale, and `--skip-icon`/`--skip-feature-graphic`/`--skip-screenshots` to limit work. The
+generated `store-assets/manifest.json` records paths, dimensions, and SHA-256 hashes.
 
 The icon is the store listing icon; the adaptive launcher icon remains the vector resource
 in `app/src/main/res/mipmap-anydpi/`. The screenshots are marketing compositions and use

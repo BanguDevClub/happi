@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate Happi's Play Store icon and localized phone/tablet screenshots.
+"""Generate Happi's Play Store icon, feature graphic and localized screenshots.
 
-The screenshots are deterministic HTML/CSS compositions built from the app's
+The visuals are deterministic HTML/CSS compositions built from the app's
 Compose design tokens, copy, and seeded demo data. They are rendered locally
 with headless Chrome; no network access is used. Bundled app fonts are embedded
 as data URLs so the result does not depend on system fonts.
@@ -14,6 +14,7 @@ Requirements:
 Outputs (default):
   store-assets/icon/happi-icon.svg
   store-assets/icon/happi-icon-512.png
+  store-assets/feature-graphic/{en-US,pt-BR}-1024x500.png
   store-assets/phone/{en-US,pt-BR}/01-upcoming.png ... 04-backup.png
   store-assets/tablet/{en-US,pt-BR}/01-upcoming.png ... 04-backup.png
   store-assets/manifest.json
@@ -51,6 +52,8 @@ PHONE_WIDTH = 1080
 PHONE_HEIGHT = 1920
 TABLET_WIDTH = 1600
 TABLET_HEIGHT = 2560
+FEATURE_WIDTH = 1024
+FEATURE_HEIGHT = 500
 TODAY = date(2026, 12, 2)
 SELECTED_DAY = 7
 CALENDAR_YEAR = 2026
@@ -315,10 +318,10 @@ def icon(name: str, size: int = 20, color: str = "currentColor", width: float = 
     )
 
 
-def cake_logo(size: int = 22) -> str:
+def cake_logo(size: int = 22, stroke: str = "#FFFBFF") -> str:
     return (
         f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
-        f'stroke="#FFFBFF" stroke-width="1.8" stroke-linecap="round" '
+        f'stroke="{stroke}" stroke-width="1.8" stroke-linecap="round" '
         f'stroke-linejoin="round" aria-hidden="true">'
         '<path d="M4 21h16"/>'
         '<path d="M5 21v-7.5A2.5 2.5 0 0 1 7.5 11h9a2.5 2.5 0 0 1 2.5 2.5V21"/>'
@@ -1248,6 +1251,100 @@ html, body, .canvas {{ width: {device.width}px; height: {device.height}px; }}
 """
 
 
+FEATURE_CSS = """
+html, body { margin: 0; padding: 0; width: 1024px; height: 500px; overflow: hidden; background: #BB001B; }
+.feature {
+  position: relative; width: 1024px; height: 500px; overflow: hidden;
+  color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif;
+  background:
+    radial-gradient(circle at 73% 20%, rgba(255, 255, 255, .18), transparent 28%),
+    linear-gradient(115deg, #8F0014 0%, #BB001B 48%, #E6182A 100%);
+}
+.feature::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(52,0,8,.28));
+}
+.feature-ring { position: absolute; border: 2px solid rgba(255,255,255,.10); border-radius: 50%; }
+.feature-brand { position: absolute; z-index: 2; left: 64px; top: 42px; display: flex; align-items: center; gap: 13px; }
+.feature-mark {
+  width: 50px; height: 50px; border-radius: 50%; background: #FFFBFF;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px rgba(41,23,21,.18);
+}
+.feature-brand-name {
+  font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 32px;
+  line-height: 1; letter-spacing: -.04em;
+}
+.feature-brand-kicker {
+  margin-top: 5px; font-size: 10px; line-height: 13px; font-weight: 700;
+  letter-spacing: .19em; color: rgba(255,255,255,.72);
+}
+.feature-title {
+  position: absolute; z-index: 2; left: 64px; top: 124px; width: 590px;
+  font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 58px;
+  line-height: 1.0; letter-spacing: -.055em; white-space: pre-line;
+}
+.feature-sub {
+  position: absolute; z-index: 2; left: 64px; top: 266px; width: 570px;
+  font-size: 20px; line-height: 1.45; font-weight: 500;
+  color: rgba(255,255,255,.88); white-space: pre-line;
+}
+.feature-pill {
+  position: absolute; z-index: 2; left: 64px; bottom: 38px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 15px; border-radius: 999px;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+  color: rgba(255,255,255,.94); font-size: 14px; font-weight: 600;
+  letter-spacing: .01em;
+}
+.feature-phone {
+  position: absolute; z-index: 2; top: 12px; right: 60px;
+  width: 300px; height: 470px; border-radius: 38px; overflow: hidden;
+  background: #FFFFFF; border: 1px solid rgba(255,255,255,.55);
+  box-shadow: 0 30px 70px rgba(41,23,21,.32);
+  transform: rotate(3deg);
+}
+.feature-phone-inner { width: 100%; height: 100%; overflow: hidden; border-radius: inherit; }
+.feature-scale { width: 360px; height: 564px; transform: scale(0.83333333); transform-origin: top left; }
+"""
+
+
+def feature_graphic_html(locale: str) -> str:
+    if locale == "pt-BR":
+        title = "Nunca perca\num aniversário."
+        subtitle = "Contagens, calendário e tags.\nTudo no seu aparelho."
+    else:
+        title = "Never miss\na birthday."
+        subtitle = "Countdowns, calendar and tags.\nAll on your device."
+    app = screen_upcoming(locale, DEVICES["phone"])
+    return f"""<!doctype html>
+<html lang="{locale}">
+<head><meta charset="utf-8"><style>
+{font_css()}
+{APP_CSS}
+{FEATURE_CSS}
+</style></head>
+<body>
+<div class="feature">
+  <div class="feature-ring" style="width:430px;height:430px;right:-120px;top:-150px;"></div>
+  <div class="feature-ring" style="width:300px;height:300px;left:-130px;bottom:-185px;border-color:rgba(255,255,255,.07);"></div>
+  <div class="feature-brand">
+    <div class="feature-mark">{cake_logo(28, "#BB001B")}</div>
+    <div>
+      <div class="feature-brand-name">Happi</div>
+      <div class="feature-brand-kicker">{html.escape(UI[locale]["brand_kicker"])}</div>
+    </div>
+  </div>
+  <div class="feature-title">{html.escape(title)}</div>
+  <div class="feature-sub">{html.escape(subtitle)}</div>
+  <div class="feature-pill">{icon("lock", 16, "#FFFFFF")}<span>{html.escape(UI[locale]["footer"])}</span></div>
+  <div class="feature-phone">
+    <div class="feature-phone-inner"><div class="feature-scale">{app}</div></div>
+  </div>
+</div>
+</body></html>"""
+
+
 def icon_html() -> str:
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"><style>
@@ -1332,6 +1429,10 @@ def render_html(
             )
 
 
+def publish_file(path: Path) -> None:
+    path.chmod(0o644)
+
+
 def display_path(path: Path) -> str:
     try:
         return str(path.relative_to(ROOT))
@@ -1347,11 +1448,17 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def write_manifest(output: Path, icon_path: Path | None, screenshots: dict[str, dict[str, list[Path]]]) -> None:
+def write_manifest(
+    output: Path,
+    icon_path: Path | None,
+    screenshots: dict[str, dict[str, list[Path]]],
+    feature_graphics: dict[str, Path],
+) -> None:
     manifest = {
         "project": "Happi",
         "generator": "scripts/generate-store-assets.py",
         "icon": None,
+        "feature_graphic": {},
         "screenshots": {},
     }
     if icon_path:
@@ -1361,6 +1468,14 @@ def write_manifest(output: Path, icon_path: Path | None, screenshots: dict[str, 
                 "width": image.width,
                 "height": image.height,
                 "sha256": sha256(icon_path),
+            }
+    for locale, path in feature_graphics.items():
+        with Image.open(path) as image:
+            manifest["feature_graphic"][locale] = {
+                "path": str(path.relative_to(output)),
+                "width": image.width,
+                "height": image.height,
+                "sha256": sha256(path),
             }
     for device, locales in screenshots.items():
         manifest["screenshots"][device] = {}
@@ -1375,15 +1490,17 @@ def write_manifest(output: Path, icon_path: Path | None, screenshots: dict[str, 
                 }
                 for path in paths
             ]
-    (output / "manifest.json").write_text(
+    manifest_path = output / "manifest.json"
+    manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    publish_file(manifest_path)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate Happi Play Store icon and localized phone/tablet screenshots.",
+        description="Generate Happi Play Store icon, feature graphic and localized screenshots.",
     )
     parser.add_argument(
         "--locale",
@@ -1403,6 +1520,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--skip-icon", action="store_true", help="Do not regenerate the app icon.")
     parser.add_argument(
+        "--skip-feature-graphic",
+        action="store_true",
+        help="Do not regenerate the 1024x500 feature graphic.",
+    )
+    parser.add_argument(
         "--skip-screenshots",
         action="store_true",
         help="Do not regenerate screenshots.",
@@ -1419,6 +1541,7 @@ def main() -> int:
         raise SystemExit(f"error: font directory not found: {FONT_DIR}")
 
     screenshots: dict[str, dict[str, list[Path]]] = {}
+    feature_graphics: dict[str, Path] = {}
     icon_path: Path | None = None
     with tempfile.TemporaryDirectory(prefix="happi-store-assets-") as temporary:
         temp_root = Path(temporary)
@@ -1427,12 +1550,31 @@ def main() -> int:
             icon_dir.mkdir(parents=True, exist_ok=True)
             svg_path = icon_dir / "happi-icon.svg"
             svg_path.write_text(PLAY_ICON_SVG + "\n", encoding="utf-8")
+            publish_file(svg_path)
             icon_path = icon_dir / "happi-icon-512.png"
             print(f"icon: {display_path(icon_path)}")
             render_html(chrome, icon_html(), icon_path, 512, 512, temp_root)
             with Image.open(icon_path) as image:
                 image.convert("RGBA").save(icon_path, "PNG", optimize=True)
+            publish_file(icon_path)
             print(f"  {icon_path.stat().st_size / 1024:.0f} KiB")
+
+        if not args.skip_feature_graphic:
+            feature_dir = output / "feature-graphic"
+            feature_dir.mkdir(parents=True, exist_ok=True)
+            for locale in locales:
+                out_path = feature_dir / f"{locale}-1024x500.png"
+                print(f"feature graphic/{locale}: 1024x500")
+                render_html(
+                    chrome,
+                    feature_graphic_html(locale),
+                    out_path,
+                    FEATURE_WIDTH,
+                    FEATURE_HEIGHT,
+                    temp_root,
+                )
+                publish_file(out_path)
+                feature_graphics[locale] = out_path
 
         if not args.skip_screenshots:
             for device_key, device in DEVICES.items():
@@ -1454,9 +1596,10 @@ def main() -> int:
                             device.height,
                             temp_root,
                         )
+                        publish_file(out_path)
                         screenshots[device_key][locale].append(out_path)
 
-    write_manifest(output, icon_path, screenshots)
+    write_manifest(output, icon_path, screenshots, feature_graphics)
     print(f"manifest: {display_path(output / 'manifest.json')}")
     print(f"done: {display_path(output)}")
     return 0
