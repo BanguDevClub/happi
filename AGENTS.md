@@ -53,7 +53,7 @@ ui/
   HappiViewModel.kt      App state, filters, calendar month, events, midnight refresh
   HappiApp.kt            NavHost, routes, bottom bar, snackbar host
   components/            Reusable design-system composables
-  screens/               Upcoming, Calendar, EditBirthday, Tags, BackupScreen, PrivacyScreen
+  screens/               Upcoming, Calendar, EditBirthday, Tags, BackupScreen, PrivacyScreen, LicenseScreen
   theme/                 Color, Type, Shape, Motion, Theme
   Formatters.kt          Locale-aware date/countdown formatting
 ```

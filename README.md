@@ -197,7 +197,7 @@ app/src/main/java/com/cassiofernando/happi/
 ├── domain/          # Pure birthday occurrence/filter/group logic
 ├── ui/
 │   ├── components/  # Design-system composables
-│   ├── screens/     # Upcoming, Calendar, Edit, Manage tags, Backup, Privacy
+│   ├── screens/     # Upcoming, Calendar, Edit, Tags, Backup, Privacy, License
 │   ├── theme/       # Brand colors, typography, shapes, motion
 │   ├── HappiApp.kt  # Navigation, bottom bar, snackbars
 │   └── HappiViewModel.kt
@@ -341,8 +341,8 @@ After rotating the key locally, update all four repository secrets. Then publish
 a tag:
 
 ```bash
-git tag v0.0.1
-git push origin v0.0.1
+git tag v0.0.2
+git push origin v0.0.2
 ```
 
 The workflow builds and signs both the APK and AAB, uploads them as workflow artifacts, and
@@ -361,6 +361,8 @@ upload key. Debug or locally signed APKs are not distribution artifacts.
 - `android:allowBackup="false"` keeps birthdays out of cloud backups.
 - The full policy is in [`PRIVACY.md`](PRIVACY.md) and is also available inside the app
   under **Backup and restore → Privacy policy**.
+- The MIT license, bundled font notices, and open-source credits are in the in-app
+  **Licenses and credits** screen.
 
 Google Play requires a privacy policy link to be available on a public, non-geofenced HTTPS
 page and in the Play Console listing. Publish `PRIVACY.md` at such a URL before submitting;
@@ -372,7 +374,8 @@ review and remaining Play Console actions are in
 
 Rubik, Plus Jakarta Sans, and Fira Code are bundled under the SIL Open Font License. Their
 license texts are in [`licenses/fonts`](licenses/fonts) and are packaged inside the app
-under `assets/licenses/`.
+under `assets/licenses/`. The app's MIT license is packaged as
+`assets/licenses/Happi-MIT.txt` and displayed in the in-app **Licenses and credits** screen.
 
 ## License
 

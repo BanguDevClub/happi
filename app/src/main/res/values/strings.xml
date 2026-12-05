@@ -139,6 +139,21 @@
     <string name="backup_format_title">File format</string>
     <string name="backup_format_body" tools:ignore="TypographyDashes">One birthday per line: name | YYYY-MM-DD | tag | tag. Tags are optional.</string>
     <string name="backup_format_sample" tools:ignore="TypographyDashes">Marina Silva | 1995-12-07 | Family | VIP\nRafael Costa | 1992-12-04</string>
+    <string name="licenses_title">Licenses and credits</string>
+    <string name="licenses_subtitle">App, fonts and open-source notices</string>
+    <string name="licenses_card_subtitle">MIT license, fonts and dependencies</string>
+    <string name="licenses_intro_body">A local-first birthday manager by BanguDevClub, released under the MIT License.</string>
+    <string name="licenses_version">Version %1$s</string>
+    <string name="licenses_credit_title">Credits</string>
+    <string name="licenses_credit_body">Design and development: BanguDevClub.\nApp icon and artwork: BanguDevClub.</string>
+    <string name="licenses_mit_title">MIT License</string>
+    <string name="licenses_mit_note">The canonical MIT license text is reproduced below in English.</string>
+    <string name="licenses_fonts_title">Bundled fonts</string>
+    <string name="licenses_fonts_body">Rubik, Plus Jakarta Sans and Fira Code are licensed under the SIL Open Font License 1.1. Their full license notices are bundled with the app.</string>
+    <string name="licenses_components_title">Open-source components</string>
+    <string name="licenses_components_body">Kotlin, Jetpack Compose, AndroidX, DataStore, Navigation Compose, kotlinx.coroutines and kotlinx.serialization are used under the Apache License 2.0. Material Icons are used under the Apache License 2.0.</string>
+    <string name="licenses_thanks">Thank you for using Happi.</string>
+
     <string name="privacy_title">Privacy policy</string>
     <string name="privacy_updated">Last updated: December 5, 2026</string>
     <string name="privacy_card_subtitle">How Happi handles your data</string>

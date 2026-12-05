@@ -144,6 +144,21 @@
     <string name="backup_format_title">Formato do arquivo</string>
     <string name="backup_format_body" tools:ignore="TypographyDashes">Um aniversário por linha: nome | AAAA-MM-DD | tag | tag. As tags são opcionais.</string>
     <string name="backup_format_sample" tools:ignore="TypographyDashes">Marina Silva | 1995-12-07 | Família | VIP\nRafael Costa | 1992-12-04</string>
+    <string name="licenses_title">Licenças e créditos</string>
+    <string name="licenses_subtitle">App, fontes e avisos open source</string>
+    <string name="licenses_card_subtitle">Licença MIT, fontes e dependências</string>
+    <string name="licenses_intro_body">Um gerenciador de aniversários local, feito pela BanguDevClub e distribuído sob a Licença MIT.</string>
+    <string name="licenses_version">Versão %1$s</string>
+    <string name="licenses_credit_title">Créditos</string>
+    <string name="licenses_credit_body">Design e desenvolvimento: BanguDevClub.\nÍcone e arte do app: BanguDevClub.</string>
+    <string name="licenses_mit_title">Licença MIT</string>
+    <string name="licenses_mit_note">O texto canônico da Licença MIT é reproduzido abaixo em inglês.</string>
+    <string name="licenses_fonts_title">Fontes incluídas</string>
+    <string name="licenses_fonts_body">Rubik, Plus Jakarta Sans e Fira Code são licenciadas sob a SIL Open Font License 1.1. Os avisos completos acompanham o app.</string>
+    <string name="licenses_components_title">Componentes open source</string>
+    <string name="licenses_components_body">Kotlin, Jetpack Compose, AndroidX, DataStore, Navigation Compose, kotlinx.coroutines e kotlinx.serialization são usados sob a Apache License 2.0. Os Material Icons são usados sob a Apache License 2.0.</string>
+    <string name="licenses_thanks">Obrigado por usar o Happi.</string>
+
     <string name="privacy_title">Política de privacidade</string>
     <string name="privacy_updated">Última atualização: 5 de dezembro de 2026</string>
     <string name="privacy_card_subtitle">Como o Happi trata seus dados</string>
