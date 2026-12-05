@@ -1,0 +1,45 @@
+# Gradle
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Local design references — intentionally not part of the repository
+/docs/
+
+# Local configuration & secrets
+local.properties
+keystore.properties
+secrets.properties
+*.jks
+*.keystore
+*.b64
+.env
+.env.*
+
+# Generated artifacts
+dist/
+*.apk
+*.aab
+*.aar
+captures/
+output.json
+lint-results-*.xml
+lint-results-*.html
+
+# Native build outputs
+.externalNativeBuild/
+.cxx/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.fleet/
+*.log

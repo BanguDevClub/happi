@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Happi</string>
+
+    <string name="subtitle_upcoming">Birthdays</string>
+    <string name="subtitle_calendar">Calendar</string>
+    <string name="nav_upcoming">Upcoming</string>
+    <string name="nav_calendar">Calendar</string>
+
+    <string name="title_upcoming">Upcoming birthdays</string>
+    <string name="title_grouped">Grouped by tag</string>
+    <string name="title_next_birthday">Next birthday</string>
+    <string name="title_manage_tags">Manage tags</string>
+    <string name="title_new_birthday">New birthday</string>
+
+    <string name="search_placeholder">Search person…</string>
+    <string name="filter_all">All</string>
+    <string name="action_group">Group</string>
+    <string name="untagged">Untagged</string>
+
+    <string name="countdown_today">Today!</string>
+    <string name="countdown_tomorrow">Tomorrow</string>
+    <string name="days_short">%1$dd</string>
+    <plurals name="countdown_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="countdown_days_unit">days</string>
+
+    <string name="empty_birthdays_title">No birthdays yet</string>
+    <string name="empty_birthdays_body">Add the first birthday and never miss a celebration.</string>
+    <string name="empty_search_title">Nothing found</string>
+    <string name="empty_search_body">Try another name or tag.</string>
+    <string name="empty_month_title">No birthdays this month</string>
+    <string name="empty_month_body">Pick another month or add a birthday.</string>
+    <string name="empty_day_title">No birthdays on this day</string>
+    <string name="empty_day_body">Choose another day to celebrate.</string>
+    <string name="empty_tags_title">No tags yet</string>
+    <string name="empty_tags_body">Create your first tag to organize birthdays.</string>
+
+    <string name="action_switch_language">Switch language</string>
+    <string name="language_label">EN</string>
+    <string name="action_manage_tags">Manage tags</string>
+    <string name="action_add_birthday">Add birthday</string>
+    <string name="action_edit_birthday">Edit birthday</string>
+    <string name="action_save_birthday">Save birthday</string>
+    <string name="action_save_changes">Save changes</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_back">Back</string>
+    <string name="action_create">Create</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="action_clear_filters">Clear filters</string>
+    <string name="action_previous_month">Previous month</string>
+    <string name="action_next_month">Next month</string>
+    <string name="action_full_month">Full month</string>
+
+    <string name="edit_saved_locally">Saved locally on your device</string>
+    <string name="preview_card">Card preview</string>
+    <string name="preview_name_placeholder">Person name</string>
+    <string name="form_name_label">Name</string>
+    <string name="form_name_placeholder">e.g. Marina Silva</string>
+    <string name="form_date_label">Birth date</string>
+    <string name="form_date_placeholder">Choose a date</string>
+    <string name="form_tags_label">Tags</string>
+    <string name="form_create_tag_placeholder">Create new tag…</string>
+    <string name="form_add_tag">Add tag</string>
+    <string name="form_no_tags">No tags yet — create one below.</string>
+    <plurals name="form_selected_tags">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="name_required">Enter a name.</string>
+    <string name="date_required">Choose a birth date.</string>
+
+    <string name="delete_birthday_title">Delete birthday?</string>
+    <string name="delete_birthday_body">This birthday will be permanently removed from your device.</string>
+
+    <string name="manage_tags_intro">Create tags to filter and group birthdays.</string>
+    <string name="manage_tags_subtitle">Filter and group birthdays</string>
+    <string name="tag_name_label">Tag name</string>
+    <string name="tags_new_placeholder">e.g. College</string>
+    <string name="tag_name_required">Enter a tag name.</string>
+    <string name="tag_duplicate">A tag with this name already exists.</string>
+    <plurals name="tag_usage">
+        <item quantity="one">%1$d birthday</item>
+        <item quantity="other">%1$d birthdays</item>
+    </plurals>
+    <string name="delete_tag_title">Delete tag “%1$s”?</string>
+    <string name="delete_tag_body">Birthdays with this tag will be kept, without it.</string>
+    <string name="rename_tag_title">Rename tag</string>
+    <string name="cd_delete_tag">Delete tag %1$s</string>
+    <string name="cd_edit_tag">Rename tag %1$s</string>
+
+    <string name="birthday_saved">Birthday saved.</string>
+    <string name="birthday_deleted">Birthday deleted.</string>
+    <string name="tag_created">Tag created.</string>
+    <string name="tag_renamed">Tag renamed.</string>
+    <string name="tag_deleted">Tag deleted.</string>
+    <string name="error_generic">Something went wrong. Try again.</string>
+
+    <string name="calendar_birthdays_in">Birthdays in %1$s</string>
+    <string name="calendar_day_title">Day %1$d · %2$s</string>
+
+    <string name="action_backup_restore">Backup and restore</string>
+    <string name="backup_title">Backup and restore</string>
+    <string name="backup_subtitle">Text files on this device</string>
+    <string name="backup_intro">Happi never sends your data anywhere. Export a text file to keep a copy, or import one to recover your birthdays.</string>
+    <string name="backup_export_title">Export birthdays</string>
+    <string name="backup_export_body">Create a text file with every birthday and its tags.</string>
+    <string name="action_export">Export .txt</string>
+    <string name="backup_export_empty">There are no birthdays to export yet.</string>
+    <plurals name="backup_export_success">
+        <item quantity="one">%1$d birthday exported.</item>
+        <item quantity="other">%1$d birthdays exported.</item>
+    </plurals>
+    <string name="backup_export_error">Could not create the export file.</string>
+    <string name="backup_import_title">Import birthdays</string>
+    <string name="backup_import_body">Add birthdays from a Happi text file. Duplicates are ignored.</string>
+    <string name="action_import">Import .txt</string>
+    <string name="action_import_confirm">Import</string>
+    <string name="backup_import_empty">No valid birthdays were found in this file.</string>
+    <string name="backup_import_too_large">This file is too large to import.</string>
+    <string name="backup_import_read_error">Could not read this file.</string>
+    <string name="backup_import_no_new">There are no new birthdays to import.</string>
+    <string name="backup_import_dialog_title">Import birthdays?</string>
+    <string name="backup_import_found">Found: %1$d</string>
+    <string name="backup_import_new">New: %1$d</string>
+    <string name="backup_import_duplicates">Duplicates ignored: %1$d</string>
+    <string name="backup_import_invalid">Invalid lines: %1$d</string>
+    <string name="backup_import_note">Existing birthdays will be kept.</string>
+    <plurals name="backup_imported">
+        <item quantity="one">%1$d birthday imported.</item>
+        <item quantity="other">%1$d birthdays imported.</item>
+    </plurals>
+    <string name="backup_format_title">File format</string>
+    <string name="backup_format_body" tools:ignore="TypographyDashes">One birthday per line: name | YYYY-MM-DD | tag | tag. Tags are optional.</string>
+    <string name="backup_format_sample" tools:ignore="TypographyDashes">Marina Silva | 1995-12-07 | Family | VIP\nRafael Costa | 1992-12-04</string>
+    <string name="privacy_title">Privacy policy</string>
+    <string name="privacy_updated">Last updated: December 5, 2026</string>
+    <string name="privacy_card_subtitle">How Happi handles your data</string>
+    <string name="privacy_intro">Happi is a local-only birthday manager developed by BanguDevClub. This policy explains what happens to the information you enter.</string>
+    <string name="privacy_data_title">Data kept on your device</string>
+    <string name="privacy_data_body">Happi stores the names, birth dates, and tags you enter in the app\'s private storage. It uses them only to show birthdays, countdowns, the calendar, filters, and groups, and to create or restore backups you request. No account is created.</string>
+    <string name="privacy_sharing_title">Collection, sharing, and sale</string>
+    <string name="privacy_sharing_body">Happi has no network permission and does not send your data to BanguDevClub or anyone else. There are no ads, analytics, or tracking, and we do not sell your data.</string>
+    <string name="privacy_transfers_title">Exports and imports</string>
+    <string name="privacy_transfers_body">When you export, Happi writes a text file to the location you choose through Android\'s system file picker. If you choose a cloud provider, that provider\'s terms and privacy policy apply; Happi keeps no copy. Imported files are read only when you select them.</string>
+    <string name="privacy_retention_title">Retention and deletion</string>
+    <string name="privacy_retention_body">Data remains on your device until you delete birthdays or tags, clear Happi\'s storage, or uninstall the app. Android backup is disabled, so the app does not copy data to cloud backups. Exported files remain wherever you save them until you delete them.</string>
+    <string name="privacy_security_title">Security and permissions</string>
+    <string name="privacy_security_body">Happi requests no runtime permissions. File access uses Android\'s Storage Access Framework and only for the document you select. Data is protected by Android\'s app sandbox; keep your device protected because no storage method is completely secure.</string>
+    <string name="privacy_children_title">Children</string>
+    <string name="privacy_children_body">Happi is a general-purpose birthday manager and is not directed to children. The app does not knowingly collect personal information from children; all data is entered and stored locally.</string>
+    <string name="privacy_changes_title">Changes</string>
+    <string name="privacy_changes_body">We may update this policy when the app or legal requirements change. The current version is shown here and in the public policy file.</string>
+    <string name="privacy_contact_title">Contact</string>
+    <string name="privacy_contact_body">Questions or privacy requests? Open an issue in the project repository.</string>
+    <string name="privacy_contact_action">Open project issues</string>
+</resources>
