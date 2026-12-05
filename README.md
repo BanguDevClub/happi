@@ -55,56 +55,83 @@ compileSdk {
 - Android SDK Build-Tools **36.0.0**
 - Android Studio with AGP 9.5 support (optional for command-line builds)
 
-Point Gradle at your SDK with `local.properties` (not committed):
+## Local configuration
 
-```properties
-sdk.dir=/path/to/android-sdk
+Run the interactive setup once:
+
+```bash
+./scripts/configure.sh
 ```
 
-Alternatively, export `ANDROID_HOME`.
+It detects JDK 21, the Android SDK, and adb; writes `.env` with mode `600`; and generates
+a PKCS#12 signing keystore when needed. `.env` is the single source of truth for local
+configuration: the provided scripts load it, Gradle reads its signing values, and
+`local.properties` is regenerated from its `ANDROID_HOME` value for IDE/Gradle SDK discovery.
+Do not edit generated files by hand.
 
-### Build environment variables
+The setup script uses a cryptographically secure random source for passwords (48 random
+bytes, base64-encoded) and creates a 4096-bit RSA key with `SHA256withRSA`, PKCS#12, and a
+27-year validity. It never puts passwords on the `keytool` command line: temporary
+password files are mode `600` and removed on exit. The keystore directory is gitignored and
+restricted to the current user.
 
-| Variable | Used by | Purpose | How to set it |
-| --- | --- | --- | --- |
-| `JAVA_HOME` | Gradle / AGP | Tells Gradle which JDK to use. A JDK 21 installation is required. | Install JDK 21 and export its installation directory, for example `export JAVA_HOME=/path/to/jdk-21`. Usually unnecessary when `java -version` already reports 21. |
-| `ANDROID_HOME` | Gradle / AGP | Android SDK root used when `local.properties` is absent. | Export the directory that contains `platforms/`, `build-tools/`, and `platform-tools/`, for example `export ANDROID_HOME="$HOME/Android/Sdk"`. `ANDROID_SDK_ROOT` is the legacy equivalent accepted by the Android tools. |
-| `ADB` | `scripts/reinstall.sh` | Overrides the adb executable used to uninstall, install, and launch the debug app. | Defaults to `adb` on `PATH`. Export an absolute path if needed, for example `export ADB="$ANDROID_HOME/platform-tools/adb"`. |
+| `.env` variable | Used by | Purpose |
+| --- | --- | --- |
+| `JAVA_HOME` | scripts / Gradle wrapper | JDK 21 installation. Sourced by every project script before Gradle starts. |
+| `ANDROID_HOME` | Gradle / AGP | Android SDK root containing `platforms/`, `build-tools/`, and `platform-tools/`. The script also derives `local.properties`. |
+| `ADB` | `scripts/reinstall.sh` | Absolute path to the adb executable. |
+| `ANDROID_SERIAL` | adb | Optional device serial when more than one device is connected. Leave absent for automatic selection. |
+| `HAPPI_KEYSTORE_PATH` | Gradle | Absolute path to the release keystore. |
+| `HAPPI_KEYSTORE_PASSWORD` | Gradle | Password that unlocks the keystore. |
+| `HAPPI_KEY_ALIAS` | Gradle | Private-key entry alias inside the keystore. |
+| `HAPPI_KEY_PASSWORD` | Gradle | Private-key password. For PKCS#12 this equals the store password. |
 
-These are optional when the defaults resolve correctly. Release signing variables are
-documented in [Signing](#signing) below; they are required only to produce an installable
-release APK/AAB.
+All values are single-quoted in `.env`; rerunning the script updates paths while preserving
+the existing signing credentials unless you explicitly choose rotation. The script archives
+the previous keystore and `.env` under `keystores/archive/` before rotation.
+
+`.env` is plaintext by design so scripts and Gradle can read it unattended. It is protected
+by mode `600`, is gitignored, and should live on an encrypted disk; keep backups in a
+password manager or encrypted vault. CI never commits it: the release workflow creates an
+ephemeral `.env` from GitHub secrets and deletes it after the build.
+
+`HAPPI_KEYSTORE_BASE64` is not stored in `.env`: it is only a GitHub Actions repository
+secret used to reconstruct the keystore on a clean runner. See [Signing](#signing).
+
+`local.properties` and `.env` are gitignored. The generated `keystores/` directory is also
+gitignored. Back up `.env` and the keystore in a secure password manager or encrypted vault;
+without both, installed apps cannot receive updates signed with that key.
 
 ## Build and run
 
 ```bash
+# Configure JDK, SDK, adb, and release signing once.
+./scripts/configure.sh
+
 # Debug APK
 ./build.sh
 
-# Release APK (requires signing env vars, see below)
+# Signed release APK (requires a valid .env)
 ./build.sh release
 
-# Release App Bundle
+# Signed release App Bundle
 ./build.sh bundle
 
 # Install on a connected device/emulator
-./gradlew :app:installDebug
-
-# Uninstall, reinstall and launch the debug build
 ./scripts/reinstall.sh
 ```
 
 ### Installing the APK on a phone
 
-An APK must be signed before Android will install it. `./scripts/validate.sh` builds an
-**unsigned** `app-release-unsigned.apk` for validation, and Android rejects it with a
-message such as “package appears to be invalid”. The AAB is also not directly
-installable — it is for Play/distribution tooling.
+An APK must be signed before Android will install it. Without a valid `.env`, the release
+build is unsigned (`app-release-unsigned.apk`) and Android rejects it with a message such as
+“package appears to be invalid”. The AAB is also not directly installable — it is for
+Play/distribution tooling.
 
 Use one of these instead:
 
 - the debug APK (`app/build/outputs/apk/debug/app-debug.apk`, package id ends in `.debug`);
-- a release APK signed through the `HAPPI_KEYSTORE_*` environment variables;
+- a release APK signed through the configuration generated by `./scripts/configure.sh`;
 - a locally signed test build generated from the unsigned release artifact with
   `apksigner`.
 
@@ -116,6 +143,7 @@ Outputs live under `app/build/outputs/`.
 
 | Script | What it does |
 | --- | --- |
+| `./scripts/configure.sh` | Interactive local setup: `.env`, JDK/SDK/adb paths, 4096-bit RSA signing key, and optional key rotation |
 | `./build.sh [debug\|release\|bundle] [--clean]` | Local compilation entry point |
 | `./scripts/lint.sh` | Android Lint (`lintDebug`) |
 | `./scripts/format.sh` | Applies ktlint formatting through Spotless |
@@ -127,7 +155,7 @@ Outputs live under `app/build/outputs/`.
 ## Project structure
 
 ```
-app/src/main/java/dev/bangu/happi/
+app/src/main/java/com/cassiofernando/happi/
 ├── data/            # Local models, repository, DataStore
 ├── domain/          # Pure birthday occurrence/filter/group logic
 ├── ui/
@@ -179,151 +207,114 @@ per-app language settings. Dates use language-specific conventions (`Dec 7` / `7
 ## Signing
 
 Release builds are minified and resource-shrunk. Android only installs signed APKs:
-without signing credentials, `./build.sh release` produces
+without a valid signing configuration, `./build.sh release` produces
 `app/build/outputs/apk/release/app-release-unsigned.apk`, which is useful for validation
 but **cannot be installed**.
 
-The build reads four environment variables locally. The GitHub release workflow uses the
-same values, except the keystore file is sent as one base64-encoded repository secret
-because Actions does not have access to your local filesystem.
+Local signing configuration lives only in `.env`, generated by `./scripts/configure.sh`.
+Gradle reads the `HAPPI_KEYSTORE_*` and `HAPPI_KEY_*` values from that file at configuration
+time; no manual environment exports are used. The setup writes the keystore to
+`keystores/happi-release.jks` by default (gitignored, mode `600`) and puts `.env` at the
+repository root (also gitignored, mode `600`).
 
-### Local environment variables
-
-| Variable | Read by | Purpose | How to generate or obtain it |
-| --- | --- | --- | --- |
-| `HAPPI_KEYSTORE_PATH` | Gradle (`app/build.gradle.kts`) | Absolute path to the `.jks` or `.keystore` file containing the release key. | This is the file created by `keytool -genkeypair -keystore ...`. Use an absolute path. It must not be committed. |
-| `HAPPI_KEYSTORE_PASSWORD` | Gradle | Password that unlocks the keystore container. | Choose or randomly generate it before creating the keystore. Example: `openssl rand -base64 32`. Store it in a password manager. |
-| `HAPPI_KEY_ALIAS` | Gradle | Name of the private-key entry inside the keystore. | You choose it when running `keytool -alias`. It is not secret, but every build must use the same alias. Inspect existing aliases with `keytool -list -keystore ...`. |
-| `HAPPI_KEY_PASSWORD` | Gradle | Password that unlocks the private key with that alias. | Choose it when creating the key (`-keypass`). For the default PKCS12 keystore, it must be the same as `HAPPI_KEYSTORE_PASSWORD`; use a JKS keystore if you need different passwords. |
-
-All four values must be non-empty to enable release signing. If any one is missing, Gradle
-builds an unsigned APK. Debug builds never need them.
-
-### 1. Create the keystore and passwords
-
-Run these commands from the repository root, in a shell you trust. Change the company or
-personal details in `-dname` as appropriate:
+### Local signing
 
 ```bash
-# Alias is a stable name; passwords are generated locally.
-export HAPPI_KEY_ALIAS="happi-release"
-export HAPPI_KEYSTORE_PASSWORD="$(openssl rand -base64 32)"
-export HAPPI_KEY_PASSWORD="$HAPPI_KEYSTORE_PASSWORD"
-export HAPPI_KEYSTORE_PATH="$PWD/happi-release.jks"
-
-# JDK 21 keytool: PKCS12 keystore with a 4096-bit RSA release key.
-keytool -genkeypair \
-  -v \
-  -keystore "$HAPPI_KEYSTORE_PATH" \
-  -storetype PKCS12 \
-  -storepass "$HAPPI_KEYSTORE_PASSWORD" \
-  -alias "$HAPPI_KEY_ALIAS" \
-  -keypass "$HAPPI_KEY_PASSWORD" \
-  -keyalg RSA \
-  -keysize 4096 \
-  -validity 10000 \
-  -dname "CN=Happi, OU=Mobile, O=BanguDevClub, L=Rio de Janeiro, ST=RJ, C=BR"
-
-chmod 600 "$HAPPI_KEYSTORE_PATH"
-```
-
-Important details:
-
-- PKCS12 keystores require the key password to equal the store password; if they differ,
-  `keytool` uses the store password for the key. The commands above set both to the same
-  value deliberately.
-- `-validity 10000` is roughly 27 years. Keep the key valid for as long as the app will be
-  updated.
-- Back up the keystore file **and** both passwords in a password manager. Losing the key or
-  its password means you cannot publish an update to an installed app with that signature;
-  users would have to uninstall and install again.
-- `*.jks`, `*.keystore`, and `*.b64` are gitignored. Never commit the file or pass passwords
-  through shell history in a shared machine.
-
-Inspect the generated key and record its SHA-256 fingerprint:
-
-```bash
-keytool -list -v \
-  -keystore "$HAPPI_KEYSTORE_PATH" \
-  -alias "$HAPPI_KEY_ALIAS"
-```
-
-### 2. Sign a release locally
-
-If you opened a new shell, re-export the four variables using the values from your password
-manager. Then:
-
-```bash
+./scripts/configure.sh   # once; rerun to update paths or rotate the key
 ./build.sh release
+```
 
-# Verify which certificate signed the APK.
+The interactive setup:
+
+1. Detects and validates JDK 21, the Android SDK, and adb.
+2. Writes/updates `.env` atomically with mode `600`.
+3. Reuses an existing keystore and credentials when they validate.
+4. Optionally rotates the signing key, first archiving the old keystore and `.env` under
+   `keystores/archive/`.
+5. Generates a 4096-bit RSA key using `SHA256withRSA`, PKCS#12, a 27-year validity, and
+   cryptographically random passwords. Passwords are passed to `keytool` through temporary
+   mode-`600` files, never on the command line.
+
+Rotating a signing key changes the APK certificate. Existing direct-install users must
+uninstall the app before installing a build signed with the new key. If Play App Signing is
+enabled, rotate the upload key in Play Console; do not publish a replacement key blindly.
+The script prints the certificate SHA-256 fingerprint and never prints passwords.
+
+Verify a locally built release:
+
+```bash
 "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs \
   app/build/outputs/apk/release/app-release.apk
 ```
 
-A successful build produces `app-release.apk` instead of `app-release-unsigned.apk`.
-`./build.sh bundle` applies the same signing configuration to the AAB. If `apksigner` is on
-`PATH`, you can call it directly instead of using the full build-tools path.
+A valid build produces `app-release.apk`; `./build.sh bundle` applies the same configuration
+to the AAB. The `dist/` folder contains locally signed test artifacts and is gitignored.
 
-### 3. Configure GitHub Actions release secrets
+Back up **both** `.env` and the keystore in a secure location. Losing either prevents
+updates to apps signed with that key. Never commit keystores, `.env`, `.b64` files, or
+passwords.
 
-The release workflow runs on tags matching `v*`. It cannot read
-`HAPPI_KEYSTORE_PATH` on your machine, so it decodes the keystore from a base64 secret into
-a temporary file on the runner and sets `HAPPI_KEYSTORE_PATH` itself.
+### GitHub Actions release secrets
 
-| Repository secret | Corresponds to | Purpose | How to generate it |
-| --- | --- | --- | --- |
-| `HAPPI_KEYSTORE_BASE64` | The `.jks` file | Complete keystore encoded as base64, decoded by the workflow. | Run one of the base64 commands below and save the output as the secret. Never use `HAPPI_KEYSTORE_PATH` as a GitHub secret. |
-| `HAPPI_KEYSTORE_PASSWORD` | `HAPPI_KEYSTORE_PASSWORD` | Opens the keystore. | Use the same value stored in your password manager. |
-| `HAPPI_KEY_ALIAS` | `HAPPI_KEY_ALIAS` | Selects the release key entry. | Use the alias passed to `keytool` (for example `happi-release`). |
-| `HAPPI_KEY_PASSWORD` | `HAPPI_KEY_PASSWORD` | Unlocks that key entry. | Use the same key password from creation; for PKCS12 this equals the store password. |
+The release workflow runs on tags matching `v*`. It cannot read local files, so it decodes
+the keystore from a base64 repository secret, then runs:
 
-Generate the base64 text without line breaks:
+```bash
+./scripts/configure.sh --ci
+```
+
+That mode writes an ephemeral `.env` from the workflow environment, which Gradle reads as
+usual. The temporary `.env` and decoded keystore are removed after the build.
+
+| Repository secret | Corresponds to | Purpose |
+| --- | --- | --- |
+| `HAPPI_KEYSTORE_BASE64` | The `.jks`/`.keystore` file | Complete keystore encoded as base64. Never set `HAPPI_KEYSTORE_PATH` as a secret; the workflow supplies it. |
+| `HAPPI_KEYSTORE_PASSWORD` | `HAPPI_KEYSTORE_PASSWORD` in `.env` | Opens the keystore. |
+| `HAPPI_KEY_ALIAS` | `HAPPI_KEY_ALIAS` in `.env` | Selects the release key entry (for example `happi-release`). |
+| `HAPPI_KEY_PASSWORD` | `HAPPI_KEY_PASSWORD` in `.env` | Unlocks that key entry; for PKCS#12 this equals the store password. |
+
+Generate the base64 text without line breaks, using the path configured in `.env`:
 
 ```bash
 # Linux (GNU coreutils)
-base64 -w0 happi-release.jks > happi-release.jks.b64
+base64 -w0 keystores/happi-release.jks > keystores/happi-release.jks.b64
 
 # macOS
-base64 -i happi-release.jks | tr -d '\n' > happi-release.jks.b64
+base64 -i keystores/happi-release.jks | tr -d '\n' > keystores/happi-release.jks.b64
 
 # Windows PowerShell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("happi-release.jks")) |
-  Set-Content -NoNewline happi-release.jks.b64
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("keystores/happi-release.jks")) |
+  Set-Content -NoNewline keystores/happi-release.jks.b64
 ```
 
 Add the secrets in **GitHub → Settings → Secrets and variables → Actions → New repository
-secret**, or with the GitHub CLI (`gh` prompts for secret values, avoiding shell history):
+secret**, or with the GitHub CLI (it prompts for secret values, avoiding shell history):
 
 ```bash
-gh secret set HAPPI_KEYSTORE_BASE64 < happi-release.jks.b64
+gh secret set HAPPI_KEYSTORE_BASE64 < keystores/happi-release.jks.b64
 gh secret set HAPPI_KEYSTORE_PASSWORD
 gh secret set HAPPI_KEY_ALIAS --body "happi-release"
 gh secret set HAPPI_KEY_PASSWORD
 
 # The base64 file is only for uploading to GitHub; remove it afterwards.
-rm happi-release.jks.b64
+rm keystores/happi-release.jks.b64
 ```
 
-Then publish by pushing a tag:
+After rotating the key locally, update all four repository secrets. Then publish by pushing
+a tag:
 
 ```bash
 git tag v0.0.1
 git push origin v0.0.1
 ```
 
-The release workflow builds and signs both the APK and AAB, uploads them as workflow
-artifacts, and attaches them to the GitHub Release. Return to the release page and verify
-the certificate with `apksigner verify --print-certs` if needed.
+The workflow builds and signs both the APK and AAB, uploads them as workflow artifacts, and
+attaches them to the GitHub Release. Verify the published certificate with
+`apksigner verify --print-certs`.
 
-GitHub Actions supplies `RUNNER_TEMP`, `GITHUB_ENV`, `GITHUB_REF_NAME`, and
-`GITHUB_TOKEN`; those are managed by the workflow and do not need to be created as
-repository secrets. The workflow exposes `GITHUB_TOKEN` as `GH_TOKEN` only while creating
-the release.
-
-Notes for distribution: the debug-signed APK under `dist/` is for local testing only. For
-Google Play, use your real upload key and the AAB; Play App Signing can hold the app-signing
-key separately.
+GitHub Actions supplies `RUNNER_TEMP`, `GITHUB_REF_NAME`, and `GITHUB_TOKEN`; those are
+managed by the workflow. For Google Play, use the AAB and Play App Signing with a production
+upload key. Debug or locally signed APKs are not distribution artifacts.
 
 ## Privacy
 

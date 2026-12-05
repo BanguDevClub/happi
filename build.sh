@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
+. "$ROOT_DIR/scripts/env.sh"
+
 VARIANT="debug"
 CLEAN=false
 
@@ -12,10 +14,11 @@ usage() {
 Usage: ./build.sh [debug|release|bundle] [--clean]
 
   debug    Build the debug APK (default).
-  release  Build the minified release APK. Signing is configured through
-           HAPPI_KEYSTORE_PATH and related environment variables.
+  release  Build the minified release APK signed with the key configured in .env.
   bundle   Build the release Android App Bundle (.aab).
   --clean  Remove previous build outputs before building.
+
+Configure the local environment once with ./scripts/configure.sh.
 EOF
 }
 
@@ -43,10 +46,10 @@ case "$VARIANT" in
         echo
         echo "Release output:"
         find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print 2>/dev/null || true
-        if [[ -z "${HAPPI_KEYSTORE_PATH:-}" ]]; then
+        if [[ -z "${HAPPI_KEYSTORE_PATH:-}" || ! -f "${HAPPI_KEYSTORE_PATH}" ]]; then
             echo
-            echo "WARNING: no HAPPI_KEYSTORE_PATH set; this release APK is unsigned and cannot be installed." >&2
-            echo "Use './build.sh debug' or configure the HAPPI_KEYSTORE_* / HAPPI_KEY_* variables." >&2
+            echo "WARNING: .env has no usable signing configuration; this release APK is unsigned and cannot be installed." >&2
+            echo "Run './scripts/configure.sh' once, then rebuild." >&2
         fi
         ;;
     bundle)

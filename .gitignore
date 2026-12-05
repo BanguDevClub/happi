@@ -17,11 +17,13 @@
 local.properties
 keystore.properties
 secrets.properties
+/keystores/
 *.jks
 *.keystore
 *.b64
 .env
 .env.*
+!.env.example
 
 # Generated artifacts
 dist/

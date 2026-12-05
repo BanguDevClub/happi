@@ -72,12 +72,20 @@ them whenever data handling, permissions, or dependencies change.
 - Android SDK Platform **37.2** and Build-Tools **36.0.0**.
 - `compileSdk` uses AGP 9.5's minor API DSL (`release(37) { minorApiLevel = 2 }`) because
   current AndroidX Compose artifacts require 37.1+ compile SDK.
-- `local.properties` must point to the SDK or `ANDROID_HOME` must be set.
+- Run `./scripts/configure.sh` once to create `.env` (mode 600, gitignored). It is the
+  single local source of truth for `JAVA_HOME`, `ANDROID_HOME`, `ADB`, optional
+  `ANDROID_SERIAL`, and release-signing values. Build/check scripts source `.env` through
+  `scripts/env.sh`; Gradle reads its signing values directly and rejects environment-only
+  signing. `local.properties` is derived from `.env` for SDK discovery.
+- `scripts/configure.sh` generates a 4096-bit RSA/SHA-256 PKCS#12 keystore with random
+  passwords, keeps files mode 600, and archives the previous keystore plus `.env` when
+  rotating. Never commit `.env`, `keystores/`, or other signing material.
 - Versions live in `gradle/libs.versions.toml`; update them there only.
 
 ## Commands
 
 ```bash
+./scripts/configure.sh  # first-run local setup; also supports signing-key rotation
 ./scripts/format.sh     # ktlint/Spotless autofix
 ./scripts/check.sh      # formatting check + Android Lint + JVM unit tests
 ./scripts/validate.sh   # full gate incl. debug and release builds
@@ -146,6 +154,12 @@ between small edits — batch edits, then validate once.
 ## Release
 
 - CI: `.github/workflows/ci.yml` runs validation on pushes to `main` and pull requests.
-- Release: tag `v*`, configure signing secrets, and `.github/workflows/release.yml` publishes
-  the signed APK/AAB.
-- Never commit keystores, passwords, `local.properties`, or generated build artifacts.
+  Without `.env`, validation builds an unsigned release for checks only.
+- Release: tag `v*`, configure signing secrets, and `.github/workflows/release.yml` writes an
+  ephemeral `.env` with `./scripts/configure.sh --ci`, builds, and publishes the signed
+  APK/AAB.
+- Rotate signing keys with `./scripts/configure.sh`, which archives the old key and `.env`
+  under `keystores/archive/`. For Play, use Play Console upload-key rotation; direct-install
+  updates signed with an old key require uninstall/reinstall.
+- Never commit keystores, passwords, `.env`, `local.properties`, or generated build
+  artifacts.

@@ -61,8 +61,9 @@ declarations and Google's review remain authoritative.
 4. **Choose the target audience.** The app is not designed for children; select the
    corresponding audience. Adding children would trigger the Families policy and additional
    requirements.
-5. **Build and sign with the production upload key.** Use the signed AAB (`bundleRelease`)
-   and Play App Signing. Debug or locally signed APKs are not distribution artifacts.
+5. **Build and sign with the production upload key.** Run `./scripts/configure.sh` to
+   generate the local `.env`/keystore, then use the signed AAB (`bundleRelease`) and Play App
+   Signing. Debug or locally signed APKs are not distribution artifacts.
 6. **Prepare the store listing.** Use accurate screenshots and descriptions, declare no ads
    or in-app purchases, don't imply affiliation with another product, and provide the
    privacy policy URL.
