@@ -144,6 +144,7 @@ Outputs live under `app/build/outputs/`.
 | Script | What it does |
 | --- | --- |
 | `./scripts/configure.sh` | Interactive local setup: `.env`, JDK/SDK/adb paths, 4096-bit RSA signing key, and optional key rotation |
+| `./scripts/generate-store-assets.py` | Generates the Play Store icon and localized phone/tablet screenshots |
 | `./build.sh [debug\|release\|bundle] [--clean]` | Local compilation entry point |
 | `./scripts/lint.sh` | Android Lint (`lintDebug`) |
 | `./scripts/format.sh` | Applies ktlint formatting through Spotless |
@@ -151,6 +152,40 @@ Outputs live under `app/build/outputs/`.
 | `./scripts/validate.sh` | Full gate: check + debug APK + release APK/AAB |
 | `./scripts/clean.sh` | Removes Gradle build outputs |
 | `./scripts/reinstall.sh` | Uninstalls, installs, and launches the debug app |
+
+## Store assets
+
+Generate the Play Store icon and screenshots from the app's design tokens, copy, and
+seeded demo data:
+
+```bash
+./scripts/generate-store-assets.py
+```
+
+The generator is local and deterministic: it embeds the project's font files, builds the
+layouts as HTML/CSS, and renders them with headless Chrome. It does not use the network or
+real user data.
+
+Requirements: Python 3.10+, Pillow, and Google Chrome or Chromium in `PATH` (or pass
+`--chrome`/set `CHROME_PATH`).
+
+Outputs:
+
+| Asset | Dimensions | Files |
+| --- | --- | --- |
+| Play Store icon | 512 × 512 RGBA PNG | `store-assets/icon/happi-icon-512.png` plus SVG source |
+| Phone screenshots | 1080 × 1920 | `store-assets/phone/{en-US,pt-BR}/01…04-*.png` |
+| Tablet screenshots | 1600 × 2560 | `store-assets/tablet/{en-US,pt-BR}/01…04-*.png` |
+
+Each locale has four screens: **Upcoming**, **Calendar**, **New birthday**, and
+**Backup and restore**. Use `--locale en-US` or `--locale pt-BR` to generate a single
+locale, and `--skip-icon`/`--skip-screenshots` to limit work. The generated
+`store-assets/manifest.json` records paths, dimensions, and SHA-256 hashes.
+
+The icon is the store listing icon; the adaptive launcher icon remains the vector resource
+in `app/src/main/res/mipmap-anydpi/`. The screenshots are marketing compositions and use
+the app's own palette, typography, navigation, strings, and seeded birthdays. Update the
+`UI`/`BIRTHDAYS` constants at the top of the script if the demo content or copy changes.
 
 ## Project structure
 

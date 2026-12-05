@@ -86,6 +86,7 @@ them whenever data handling, permissions, or dependencies change.
 
 ```bash
 ./scripts/configure.sh  # first-run local setup; also supports signing-key rotation
+./scripts/generate-store-assets.py  # Play icon + localized phone/tablet screenshots
 ./scripts/format.sh     # ktlint/Spotless autofix
 ./scripts/check.sh      # formatting check + Android Lint + JVM unit tests
 ./scripts/validate.sh   # full gate incl. debug and release builds

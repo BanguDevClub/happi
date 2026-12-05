@@ -1,3 +1,7 @@
+# Python
+
+*.pyc
+
 # Gradle
 .gradle/
 **/build/
@@ -31,6 +35,7 @@ dist/
 *.aab
 *.aar
 captures/
+store-assets/
 output.json
 lint-results-*.xml
 lint-results-*.html
