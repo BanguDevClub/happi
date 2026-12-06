@@ -396,7 +396,9 @@ fun EditBirthdayScreen(
                         showDeleteDialog = false
                         keyboard?.hide()
                         onDelete(existing.id)
-                        onBack()
+                        // Navigation happens once the repository emits the updated list and
+                        // the guard above sees that this birthday no longer exists. Popping
+                        // here as well would pop the app back stack twice and leave it blank.
                     },
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,

@@ -5,7 +5,7 @@ countdown-first list, a month calendar, custom tags, and a bilingual English/Por
 interface built around vibrant crimson, generous rounded geometry, and fluid motion.
 
 [![CI](https://github.com/BanguDevClub/happi/actions/workflows/ci.yml/badge.svg)](https://github.com/BanguDevClub/happi/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-006483.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-006483.svg)](LICENSE) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -341,8 +341,8 @@ After rotating the key locally, update all four repository secrets. Then publish
 a tag:
 
 ```bash
-git tag v0.0.2
-git push origin v0.0.2
+git tag v0.0.3
+git push origin v0.0.3
 ```
 
 The workflow builds and signs both the APK and AAB, uploads them as workflow artifacts, and

@@ -29,9 +29,4 @@ class MainActivity : AppCompatActivity() {
             HappiApp(viewModel)
         }
     }
-
-    override fun onResume() {
-        super.onResume()
-        viewModel.refreshToday()
-    }
 }

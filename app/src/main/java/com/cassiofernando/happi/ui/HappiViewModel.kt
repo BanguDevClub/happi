@@ -12,7 +12,6 @@ import com.cassiofernando.happi.domain.BirthdayGroup
 import com.cassiofernando.happi.domain.BirthdayMath
 import com.cassiofernando.happi.domain.UpcomingBirthday
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -22,12 +21,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.time.Duration
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZonedDateTime
 
 data class HappiUiState(
     val isLoading: Boolean = true,
@@ -85,20 +81,9 @@ class HappiViewModel(private val repository: BirthdayRepository) : ViewModel() {
         buildState(data, filter, date)
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.Eagerly,
+        started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HappiUiState(isLoading = true, today = today.value),
     )
-
-    init {
-        viewModelScope.launch {
-            while (isActive) {
-                val now = ZonedDateTime.now()
-                val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
-                delay(Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1_000L))
-                today.value = LocalDate.now()
-            }
-        }
-    }
 
     fun refreshToday() {
         today.value = LocalDate.now()

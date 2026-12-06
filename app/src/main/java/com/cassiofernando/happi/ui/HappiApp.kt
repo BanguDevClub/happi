@@ -30,7 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -44,13 +47,17 @@ import com.cassiofernando.happi.ui.components.MainTab
 import com.cassiofernando.happi.ui.screens.BackupScreen
 import com.cassiofernando.happi.ui.screens.CalendarScreen
 import com.cassiofernando.happi.ui.screens.EditBirthdayScreen
+import com.cassiofernando.happi.ui.screens.LicenseScreen
 import com.cassiofernando.happi.ui.screens.PrivacyScreen
 import com.cassiofernando.happi.ui.screens.TagsScreen
 import com.cassiofernando.happi.ui.screens.UpcomingScreen
 import com.cassiofernando.happi.ui.theme.ExpressiveEasing
 import com.cassiofernando.happi.ui.theme.HappiTheme
 import com.cassiofernando.happi.ui.theme.StandardEasing
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.ZonedDateTime
 
 private object Routes {
     const val UPCOMING = "upcoming"
@@ -59,6 +66,7 @@ private object Routes {
     const val EDIT = "edit?birthdayId={birthdayId}"
     const val BACKUP = "backup"
     const val PRIVACY = "privacy"
+    const val LICENSES = "licenses"
 }
 
 private const val BIRTHDAY_ID_ARGUMENT = "birthdayId"
@@ -73,6 +81,7 @@ fun HappiApp(viewModel: HappiViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
+    val lifecycleOwner = LocalLifecycleOwner.current
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute == Routes.UPCOMING || currentRoute == Routes.CALENDAR
@@ -95,6 +104,17 @@ fun HappiApp(viewModel: HappiViewModel) {
                 message = event.message(resources),
                 duration = SnackbarDuration.Short,
             )
+        }
+    }
+
+    LaunchedEffect(viewModel, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                viewModel.refreshToday()
+                val now = ZonedDateTime.now()
+                val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+                delay(Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1_000L))
+            }
         }
     }
 
@@ -225,12 +245,16 @@ fun HappiApp(viewModel: HappiViewModel) {
                         uiState = uiState,
                         onBack = { navController.popBackStack() },
                         onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
+                        onOpenLicenses = { navController.navigate(Routes.LICENSES) },
                         onImportBirthdays = viewModel::importBirthdays,
                         onShowMessage = ::showMessage,
                     )
                 }
                 composable(Routes.PRIVACY) {
                     PrivacyScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.LICENSES) {
+                    LicenseScreen(onBack = { navController.popBackStack() })
                 }
             }
         }

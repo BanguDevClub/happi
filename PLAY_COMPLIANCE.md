@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-12-05  
 **App:** Happi (`com.cassiofernando.happi`)  
-**Version under review:** 0.0.2 (`versionCode` 2)  
+**Version under review:** 0.0.3 (`versionCode` 3)  
 **Target SDK:** 37 (minor 2 compile SDK), min SDK 26
 
 This document records a code-level review against Google Play's current developer policies

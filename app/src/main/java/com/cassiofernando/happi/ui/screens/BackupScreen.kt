@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -85,6 +86,7 @@ fun BackupScreen(
     uiState: HappiUiState,
     onBack: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenLicenses: () -> Unit,
     onImportBirthdays: (List<BirthdayDraft>) -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -258,7 +260,20 @@ fun BackupScreen(
                 FormatCard()
             }
             item(key = "privacy") {
-                PrivacyEntryCard(onClick = onOpenPrivacy)
+                SettingsEntryCard(
+                    icon = Icons.Rounded.Lock,
+                    title = stringResource(R.string.privacy_title),
+                    subtitle = stringResource(R.string.privacy_card_subtitle),
+                    onClick = onOpenPrivacy,
+                )
+            }
+            item(key = "licenses") {
+                SettingsEntryCard(
+                    icon = Icons.Rounded.Info,
+                    title = stringResource(R.string.licenses_title),
+                    subtitle = stringResource(R.string.licenses_card_subtitle),
+                    onClick = onOpenLicenses,
+                )
             }
         }
     }
@@ -438,8 +453,7 @@ private fun FormatCard() {
 }
 
 @Composable
-private fun PrivacyEntryCard(onClick: () -> Unit) {
-    val title = stringResource(R.string.privacy_title)
+private fun SettingsEntryCard(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -463,7 +477,7 @@ private fun PrivacyEntryCard(onClick: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Lock,
+                    imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
@@ -477,7 +491,7 @@ private fun PrivacyEntryCard(onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = stringResource(R.string.privacy_card_subtitle),
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -519,6 +533,7 @@ private fun BackupScreenPreview() {
             uiState = PreviewData.upcomingState(),
             onBack = {},
             onOpenPrivacy = {},
+            onOpenLicenses = {},
             onImportBirthdays = {},
             onShowMessage = {},
         )
