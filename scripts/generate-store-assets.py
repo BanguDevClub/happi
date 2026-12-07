@@ -351,15 +351,12 @@ PLAY_ICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="512" height="5
 
 
 FONT_FACES = (
-    ("Rubik", "rubik_400.ttf", 400),
-    ("Rubik", "rubik_500.ttf", 500),
     ("Rubik", "rubik_600.ttf", 600),
     ("Rubik", "rubik_700.ttf", 700),
     ("Plus Jakarta Sans", "plus_jakarta_sans_400.ttf", 400),
     ("Plus Jakarta Sans", "plus_jakarta_sans_500.ttf", 500),
     ("Plus Jakarta Sans", "plus_jakarta_sans_600.ttf", 600),
     ("Plus Jakarta Sans", "plus_jakarta_sans_700.ttf", 700),
-    ("Fira Code", "fira_code_500.ttf", 500),
     ("Fira Code", "fira_code_600.ttf", 600),
 )
 
@@ -771,7 +768,7 @@ APP_CSS = """
 .format-body { margin-top: 5px; font-size: 14px; line-height: 20px; color: #5D3F3D; }
 .format-code {
   margin-top: 10px; border-radius: 12px; background: #FFF0EF; padding: 10px;
-  font-family: 'Fira Code', monospace; font-weight: 500; font-size: 11px;
+  font-family: 'Fira Code', monospace; font-weight: 600; font-size: 11px;
   line-height: 17px; color: #291715; white-space: pre-wrap;
 }
 .privacy-entry {

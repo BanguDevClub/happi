@@ -106,7 +106,10 @@ between small edits — batch edits, then validate once.
   system. Use `MaterialTheme.colorScheme` in UI code; avoid raw hex values except tag
   accents and hero decoration.
 - Typography: Rubik for display/headlines, Plus Jakarta Sans for body/labels, Fira Code for
-  countdown numerals (`MonoTextStyle`). Do not use system fonts for branded text.
+  countdown numerals (`MonoTextStyle`). Do not use system fonts for branded text. Bundled
+  fonts are subsetted to the Latin coverage used by `en`/`pt` and only used weights; adding
+  languages, weights, or glyph ranges requires regenerating the subsets and validating
+  fallback. Only `en`/`pt` library resources are packaged via `androidResources.localeFilters`.
 - Shapes: 6/12/16/24/28dp ramp; pills for chips and buttons; 16dp list cards; 24dp hero and
   bottom sheets.
 - Motion: only transform/opacity; 120–280ms; `ExpressiveEasing`, `PressSpring`, and

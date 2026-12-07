@@ -59,8 +59,8 @@ android {
         applicationId = "com.cassiofernando.happi"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.0.3"
+        versionCode = 4
+        versionName = "0.0.4"
     }
 
     signingConfigs {
@@ -95,6 +95,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    androidResources {
+        // Happi ships only English and Brazilian Portuguese. Strip translations
+        // bundled by AndroidX libraries for other locales.
+        localeFilters += listOf("en", "pt")
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -103,6 +109,7 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "DebugProbesKt.bin"
         }
     }
 

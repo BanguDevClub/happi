@@ -9,8 +9,6 @@ import androidx.compose.ui.unit.sp
 import com.cassiofernando.happi.R
 
 val Rubik = FontFamily(
-    Font(R.font.rubik_400, FontWeight.Normal),
-    Font(R.font.rubik_500, FontWeight.Medium),
     Font(R.font.rubik_600, FontWeight.SemiBold),
     Font(R.font.rubik_700, FontWeight.Bold),
 )
@@ -23,7 +21,6 @@ val PlusJakartaSans = FontFamily(
 )
 
 val FiraCode = FontFamily(
-    Font(R.font.fira_code_500, FontWeight.Medium),
     Font(R.font.fira_code_600, FontWeight.SemiBold),
 )
 

@@ -5,7 +5,7 @@ countdown-first list, a month calendar, custom tags, and a bilingual English/Por
 interface built around vibrant crimson, generous rounded geometry, and fluid motion.
 
 [![CI](https://github.com/BanguDevClub/happi/actions/workflows/ci.yml/badge.svg)](https://github.com/BanguDevClub/happi/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-006483.svg)](LICENSE) · [Changelog](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-006483.svg)](LICENSE) · [Changelog](CHANGELOG.md) · [Play release notes](PLAY_RELEASE_NOTES.md)
 
 ## Features
 
@@ -341,8 +341,8 @@ After rotating the key locally, update all four repository secrets. Then publish
 a tag:
 
 ```bash
-git tag v0.0.3
-git push origin v0.0.3
+git tag v0.0.4
+git push origin v0.0.4
 ```
 
 The workflow builds and signs both the APK and AAB, uploads them as workflow artifacts, and
@@ -376,6 +376,11 @@ Rubik, Plus Jakarta Sans, and Fira Code are bundled under the SIL Open Font Lice
 license texts are in [`licenses/fonts`](licenses/fonts) and are packaged inside the app
 under `assets/licenses/`. The app's MIT license is packaged as
 `assets/licenses/Happi-MIT.txt` and displayed in the in-app **Licenses and credits** screen.
+
+The bundled font binaries are subsetted to the Latin coverage needed by English and
+Brazilian Portuguese, and only the weights used by the design system are kept. Other
+scripts fall back to Android's system fonts. Only `en` and `pt` library resources are
+packaged; update the locale filters and regenerate the font subsets when adding languages.
 
 ## License
 

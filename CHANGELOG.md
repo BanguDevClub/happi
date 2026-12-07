@@ -2,6 +2,32 @@
 
 All notable changes to Happi are documented in this file.
 
+## 0.0.4 — 2026-12-07
+
+### Size and build optimization
+
+- Removed unused bundled font weights (Rubik 400/500 and Fira Code 500).
+- Subset the remaining bundled fonts to the Latin glyph coverage used by English and
+  Brazilian Portuguese. Missing glyphs fall back to the system font.
+- Restricted packaged library resources to the `en` and `pt` locales, removing unused
+  AndroidX translations from `resources.arsc`.
+- Excluded Kotlin coroutines debug probes from release packaging.
+- Kept R8 code shrinking, resource shrinking, optimized resource shrinking, full mode,
+  and configuration-cache builds enabled.
+
+### Results
+
+| Artifact | 0.0.3 | 0.0.4 | Reduction |
+| --- | ---: | ---: | ---: |
+| Signed release APK | 3,199,200 B | 2,351,893 B | 847,307 B (26.5%) |
+| Release AAB | 6,190,053 B | 5,560,121 B | 629,932 B (10.2%) |
+
+### Version
+
+- Version name: `0.0.4`
+- Version code: `4`
+- Package: `com.cassiofernando.happi`
+
 ## 0.0.3 — 2026-12-06
 
 ### Fixed
